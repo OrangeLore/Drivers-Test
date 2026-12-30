@@ -231,16 +231,21 @@ class Handler(SimpleHTTPRequestHandler):
             except (ValueError, OSError):
                 pass
             return self._json({'error': 'Not found'}, 404)
-        try:
-            body = self._body()
-        except (ValueError, OSError):
-            return self._json({'error': 'Invalid request body'}, 400)
+        # Reject cross-origin, unknown and disabled requests before waiting for an upload.
         origin = self.headers.get('Origin')
         if not origin or origin not in self.server.allowed_origins:
             return self._json({'error': 'Origin not allowed'}, 403)
         if self.headers.get('Sec-Fetch-Site') in ('cross-site', 'same-site') or self.headers.get('X-AC7-Request') != '1':
             return self._json({'error': 'Same-origin application request required'}, 403)
         route = urlsplit(self.path).path
+        if route not in ('/api/kv','/api/generate'):
+            return self._json({'error': 'Not found'}, 404)
+        if route == '/api/generate' and not self.server.generation:
+            return self._json({'error': 'Generation disabled'}, 403)
+        try:
+            body = self._body()
+        except (ValueError, OSError):
+            return self._json({'error': 'Invalid request body'}, 400)
         if route == '/api/kv':
             key = body.get('k')
             if not isinstance(key, str) or not re.fullmatch(r'ac7_[a-zA-Z0-9_-]{1,120}', key):
@@ -258,10 +263,6 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json({'ok': True})
             except (OSError, ValueError):
                 return self._json({'error': 'Store unavailable or limit exceeded'}, 503)
-        if route != '/api/generate':
-            return self._json({'error': 'Not found'}, 404)
-        if not self.server.generation:
-            return self._json({'error': 'Generation disabled'}, 403)
         key = body.get('key')
         name = body.get('name')
         target = body.get('target', 330)
@@ -295,9 +296,10 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             meta = {k: body[k] for k in ('key', 'name', 'jurisdiction', 'testSize', 'passMark', 'sections') if k in body}
             dataset = generator.run_full(pdf_bytes=pdf, text=text, meta=meta, model=os.environ.get('AC7_MODEL', 'local-model'), target=body.get('target', 330), progress=progress)
-            if not dataset['questions']:
-                raise ValueError('No supported questions')
+            generator.require_complete_dataset(dataset)
             update = {'status': 'done', 'progress': 100, 'count': len(dataset['questions']), 'message': 'Complete', 'dataset': dataset}
+        except generator.UserGenerationError as exc:
+            update = {'status':'error','error':str(exc),'message':'No complete test set'}
         except Exception:
             update = {'status': 'error', 'error': 'Generation failed; check your local model and handbook', 'message': 'Generation failed'}
         with self.server.lock:

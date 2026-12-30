@@ -7,26 +7,11 @@ and the CLI (generate_dataset.py). Offline: local Ollama model only.
 Stages: identify reviewed source pictures -> extract/chunk -> grounded text generation ->
 dedupe (including picture identity) -> dataset. No guessed or AI-drawn sign attachments.
 """
-import base64, io, json, os, re, urllib.request
+import base64, io, json, math, os, re, urllib.request, urllib.parse
 
 LLM_URL = os.environ.get("AC7_LLM_URL", "http://localhost:1234/v1")  # LM Studio (OpenAI-compatible)
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(HERE)
-
-def _load_library():
-    try:
-        lib = json.load(open(os.path.join(HERE, "sign_library.json"), encoding="utf-8"))
-        syn = []
-        for s in lib.get("signs", []):
-            for name in s.get("synonyms", []):
-                syn.append((name.lower(), s["file"]))
-        # longest synonyms first for better matching
-        syn.sort(key=lambda x: -len(x[0]))
-        return syn
-    except Exception:
-        return []
-
-SIGN_SYNONYMS = _load_library()
 
 PROMPT = """You are writing a multiple-choice practice test for a driver's licence knowledge exam.
 You are given ONE passage from an official handbook. Derive questions ONLY from THIS passage.
@@ -87,27 +72,83 @@ def chunk_pages(pages, target_chars=6000):
     return chunks
 
 # ---------- format auto-detect ----------
+class UserGenerationError(ValueError):
+    """A bounded, actionable format/completeness failure safe to display to the user."""
+
+
 def detect_format(full_text):
-    t = full_text.lower()
-    fmt = {"testSize": 30, "passMark": 24, "sections": None, "confidence": "low"}
-    # two-section (Ontario-style): "20 ... signs" and "20 ... rules"
-    if re.search(r"20\s+(questions\s+)?(on\s+)?(road\s+)?signs", t) and re.search(r"20\s+(questions\s+)?(on\s+)?(the\s+)?(road\s+)?rules", t):
-        fmt = {"testSize": 40, "passMark": 32,
-               "sections": [{"key": "signs", "name": "Signs", "size": 20, "pass": 16},
-                            {"key": "rules", "name": "Rules of the Road", "size": 20, "pass": 16}],
-               "confidence": "medium"}
-        return fmt
-    m = re.search(r"(\d{2,3})\s+(multiple[- ]choice\s+)?questions", t)
-    if m:
-        fmt["testSize"] = int(m.group(1)); fmt["confidence"] = "medium"
-    pm = re.search(r"(\d{2})\s*%|(\d{1,2})\s+(?:out\s+of|correct)", t)
-    if "80" in t and "%" in t:
-        fmt["passMark"] = round(fmt["testSize"] * 0.8)
-    elif "75" in t and "%" in t:
-        fmt["passMark"] = round(fmt["testSize"] * 0.75)
+    # Do not infer a passing score from unrelated numbers or a generic 80% default.
+    t = re.sub(r"\s+", " ", full_text.lower())
+    unknown = {"testSize": None, "passMark": None, "sections": None, "confidence": "unverified"}
+    # An Ontario-style two-section format needs BOTH counts and an explicit per-section threshold.
+    signs = re.search(r"20\s+(?:(?:multiple[- ]choice\s+)?questions\s+(?:on\s+)?|road\s+)?(?:road\s+)?signs", t)
+    rules = re.search(r"20\s+(?:(?:multiple[- ]choice\s+)?questions\s+(?:on\s+)?|road\s+)?(?:the\s+)?(?:road\s+)?rules", t)
+    each = re.search(r"(?:16\s*(?:correct(?:\s+answers?)?|out\s+of\s+20)|80\s*%)\s+(?:correct\s+)?(?:in|on|for)\s+each\s+section", t)
+    if signs and rules:
+        if not each or max(signs.start(), rules.start(), each.start())-min(signs.start(), rules.start(), each.start()) > 600:
+            return unknown
+        return {"testSize":40,"passMark":32,
+                "sections":[{"key":"signs","name":"Signs","size":20,"pass":16},
+                            {"key":"rules","name":"Rules of the Road","size":20,"pass":16}],"confidence":"explicit_text"}
+    # A question count and an explicit pass requirement must occur close together in an exam context.
+    candidates = set()
+    for m in re.finditer(r"\b(\d{1,3})\s+(?:multiple[- ]choice\s+)?questions\b", t):
+        n = int(m.group(1))
+        if not 1 <= n <= 500: continue
+        # A phrase like "25 questions correctly" is the passing mark, not another test size.
+        if re.match(r"\s+correct(?:ly)?\b",t[m.end():]) or re.search(r"\b(?:answer|at least|minimum)\s+$",t[max(0,m.start()-30):m.start()]): continue
+        context = t[max(0,m.start()-100):m.end()+240]
+        if not re.search(r"\b(?:knowledge test|exam(?:ination)?|test)\b",context): continue
+        scores = set()
+        for pattern in (
+            r"\b(\d{1,3})\s*(?:out\s+of|of)\s*(\d{1,3})\b",
+            r"\b(\d{1,3})\s+(?:correct(?:\s+(?:answers?|questions?))?|questions?\s+correct(?:ly)?)\b",
+            r"\b(?:correctly\s+answer|answer\s+correctly|answer\s+at\s+least|must\s+answer|need\s+to\s+answer)\s+(?:at\s+least\s+)?(\d{1,3})\b",
+        ):
+            for mark in re.finditer(pattern,context):
+                nearby=context[max(0,mark.start()-45):mark.end()+50]
+                if not re.search(r"\b(?:pass(?:ing)?|correct(?:ly)?|must|need|required|minimum|at least)\b",nearby): continue
+                if mark.lastindex==2 and int(mark.group(2))!=n: continue
+                value=int(mark.group(1))
+                if 1<=value<=n: scores.add(value)
+        for mark in re.finditer(r"\b(\d{1,3})\s*%",context):
+            nearby=context[max(0,mark.start()-35):mark.end()+35]
+            if re.search(r"\b(?:pass(?:ing)?|minimum|required)\b",nearby) and 1<=int(mark.group(1))<=100:
+                scores.add(math.ceil(n*int(mark.group(1))/100))
+        if len(scores)==1: candidates.add((n,next(iter(scores))))
+    if len(candidates)!=1: return unknown
+    n,mark=next(iter(candidates))
+    return {"testSize":n,"passMark":mark,"sections":None,"confidence":"explicit_text"}
+
+
+def resolve_format(meta, fmt, reviewed=False):
+    # A manual single-section choice overrides ALL automatic section metadata.
+    explicit = any(k in meta for k in ("testSize","passMark","sections"))
+    if explicit:
+        if "testSize" not in meta or "passMark" not in meta:
+            raise UserGenerationError("Set both the test size and passing mark explicitly.")
+        chosen = {"testSize":meta["testSize"],"passMark":meta["passMark"],"sections":meta.get("sections"),"confidence":"user_selected"}
     else:
-        fmt["passMark"] = round(fmt["testSize"] * 0.8)
-    return fmt
+        if fmt.get("testSize") is None or fmt.get("passMark") is None:
+            raise UserGenerationError("Exam format is unverified. Choose a test format, size and passing mark from the official handbook before generating.")
+        chosen=dict(fmt);chosen["confidence"]="reviewed_source" if reviewed else fmt.get("confidence","explicit_text")
+    n,mark,sections=chosen["testSize"],chosen["passMark"],chosen["sections"]
+    if type(n) is not int or type(mark) is not int or not 1<=mark<=n<=500:
+        raise UserGenerationError("Invalid test size or passing mark.")
+    if sections is not None:
+        if not isinstance(sections,list) or not 1<=len(sections)<=2:
+            raise UserGenerationError("Invalid section format; choose Signs and/or Rules.")
+        keys=set();total=passes=0; clean=[]
+        for section in sections:
+            if not isinstance(section,dict): raise UserGenerationError("Invalid section format.")
+            key,name,size,pas=(section.get(k) for k in ("key","name","size","pass"))
+            if key not in ("signs","rules") or key in keys or not isinstance(name,str) or not 1<=len(name)<=150 or type(size) is not int or type(pas) is not int or not 1<=pas<=size<=500:
+                raise UserGenerationError("Invalid section size or passing mark.")
+            keys.add(key);total+=size;passes+=pas;clean.append({"key":key,"name":name,"size":size,"pass":pas})
+        if total!=n or passes!=mark: raise UserGenerationError("Section sizes and passing marks must match the complete test.")
+        chosen["sections"]=clean
+    return chosen
+
 
 # ---------- LLM ----------
 def llm_chat(model, content, timeout=90):
@@ -140,22 +181,23 @@ def parse_json_array(text):
     return []
 
 def valid_q(q):
-    return (isinstance(q, dict) and isinstance(q.get("q"), str) and q["q"].strip()
-            and isinstance(q.get("options"), list) and len(q["options"]) == 4
-            and all(isinstance(o, str) and o.strip() for o in q["options"])
-            and len(set(o.strip().lower() for o in q["options"])) == 4
-            and isinstance(q.get("answer"), int) and 0 <= q["answer"] < 4)
+    return (isinstance(q,dict) and isinstance(q.get("q"),str) and 0<len(q["q"])<=10000 and q["q"].strip()
+            and isinstance(q.get("options"),list) and len(q["options"])==4
+            and all(isinstance(o,str) and 0<len(o)<=5000 and o.strip() for o in q["options"])
+            and len(set(o.strip().lower() for o in q["options"]))==4
+            and type(q.get("answer")) is int and 0<=q["answer"]<4)
 
 def _norm_text(s):
     return re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
 
 def grounded(quote, chunk_norm):
     """True only if the model's verbatim quote really appears in the source passage."""
+    if not isinstance(quote,str) or len(quote)>2000: return False
     qn = _norm_text(quote)
     words = qn.split()
     if len(words) < 3 or len(qn) < 12:
         return False
-    return qn in chunk_norm
+    return " "+qn+" " in " "+chunk_norm+" "
 
 def needs_picture(text):
     return bool(re.search(r'\b(?:this|that|pictured|shown|following|the)\s+(?:road\s+)?sign\b|\bsign\s+(?:shown|pictured|illustrated|above|below)\b|\b(?:picture|diagram|illustration|image)\b',text,re.I))
@@ -189,33 +231,16 @@ def ingest_samples(full_text):
     return out
 
 # ---------- images ----------
-def _speed_svg(num, unit="km/h"):
-    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240">'
-           '<rect width="200" height="240" fill="#fff"/>'
-           '<rect x="12" y="12" width="176" height="216" rx="14" fill="#fff" stroke="#000" stroke-width="9"/>'
-           '<text x="100" y="60" font-family="Arial" font-size="26" font-weight="bold" fill="#000" text-anchor="middle">MAXIMUM</text>'
-           '<text x="100" y="170" font-family="Arial" font-size="110" font-weight="bold" fill="#000" text-anchor="middle">%s</text>'
-           '<text x="100" y="210" font-family="Arial" font-size="22" fill="#000" text-anchor="middle">%s</text></svg>') % (num, unit)
-    return "data:image/svg+xml;utf8," + urllib.parse.quote(svg)
-
-import urllib.parse
 def attach_images(questions, unit="km/h"):
-    attached = 0
+    """Legacy compatibility: never attach a name-matched or parametric sign.
+
+    A graded picture is only added by handbook_images.reviewed_questions after
+    exact source PDF / asset / teaching-mapping validation. A synonym, even an
+    exact name, proves neither province, image variant nor correct answer.
+    """
     for q in questions:
-        sign = (q.get("sign") or "").strip().lower()
-        # Use exact curated sign names, never substring guesses such as moose -> deer
-        # or left lane ends -> right lane ends. Imported sets still need jurisdiction review.
-        matched = None
-        if sign:
-            for name, file in SIGN_SYNONYMS:
-                if name == sign:
-                    matched = (name, file); break
-        if matched:
-            q["image"] = matched[1]
-            q.setdefault("alt", "A standard road sign: %s." % matched[0])
-            attached += 1
-        q.pop("sign", None)
-    return attached
+        q.pop('sign', None)
+    return 0
 
 # ---------- dedupe / build ----------
 def _norm(s):
@@ -249,15 +274,16 @@ def generate(model, chunks, target, per_chunk=6, progress=None):
             # Text generation cannot supply or invent the source picture.
             if needs_picture(q['q']):
                 rejected += 1; continue
-            for field in ('image','imageProvenance','alt','sign'):
-                q.pop(field,None)
-            q["source"] = "pp. %s-%s" % (p0, p1)
-            q["grounding"] = "pp. %s-%s · \"%s\"" % (p0, p1, (q.get("quote", "") or "").strip()[:120])
-            q.pop("quote", None)
-            q.setdefault("topic", "General")
-            q["diff"] = q.pop("difficulty", "standard")
-            q.setdefault("section", "rules")
-            questions.append(q)
+            # Untrusted model extras (including identifiers, explanations, image/provenance,
+            # source claims and objects) never become portable dataset fields.
+            topic=q.get("topic","General");difficulty=q.get("difficulty","standard");section=q.get("section","rules")
+            if not isinstance(topic,str) or not topic.strip() or len(topic)>200: topic="General"
+            if difficulty not in ("easy","standard","hard"): difficulty="standard"
+            if section not in ("signs","rules"):
+                rejected+=1;continue
+            questions.append({"q":q["q"].strip(),"options":[o.strip() for o in q["options"]],"answer":q["answer"],
+                "topic":topic.strip(),"diff":difficulty,"section":section,"source":"pp. %s-%s" %(p0,p1),
+                "grounding":"pp. %s-%s — \"%s\"" %(p0,p1,q["quote"].strip()[:120])})
         if progress:
             progress(ci + 1, len(chunks), len(questions),
                      "generated %d grounded (rejected %d ungrounded)" % (len(questions), rejected))
@@ -273,12 +299,31 @@ def build_dataset(meta, questions, unit="km/h"):
         q["id"] = i + 1
     ds = {
         "key": meta["key"], "name": meta["name"], "jurisdiction": meta.get("jurisdiction", ""),
-        "testSize": meta.get("testSize", 30), "passMark": meta.get("passMark", 24),
+        "testSize": meta.get("testSize"), "passMark": meta.get("passMark"),
+        "formatConfidence": meta.get("formatConfidence", "unverified"),
         "sections": meta.get("sections"),
         "source": meta.get("source", "Generated from handbook via local LLM"),
         "builtin": False, "generated": True, "questions": questions,
     }
     return ds
+
+def require_complete_dataset(ds):
+    """Do not label an incomplete or browser-unplayable exam as generated successfully."""
+    questions=ds.get("questions",[]);n=ds.get("testSize");mark=ds.get("passMark")
+    if type(n) is not int or type(mark) is not int or not 1<=mark<=n<=500:
+        raise UserGenerationError("Exam format is unverified. Select test size and passing mark.")
+    if not isinstance(questions,list) or len(questions)<n:
+        raise UserGenerationError("No complete test set: %d unique grounded questions, %d required." %(len(questions) if isinstance(questions,list) else 0,n))
+    if not all(valid_q(q) for q in questions):
+        raise UserGenerationError("No complete test set: one or more generated questions are invalid.")
+    sections=ds.get("sections")
+    if sections:
+        for section in sections:
+            count=sum(q.get("section")==section["key"] for q in questions)
+            if count<section["size"]:
+                raise UserGenerationError("No complete test set: section %s has %d questions, %d required." %(section["key"],count,section["size"]))
+    return ds
+
 
 def run_full(pdf_bytes=None, text=None, meta=None, model=None, target=330, progress=None):
     """One call: bytes/text -> full validated dataset with images and format."""
@@ -300,11 +345,14 @@ def run_full(pdf_bytes=None, text=None, meta=None, model=None, target=330, progr
             visual,image_audit=reviewed_questions(pdf_bytes,limit=target)
         except (OSError, ValueError, KeyError):
             image_audit={'status':'image_error','images_count':0,'message':'Reviewed picture assets are unavailable or failed validation. No substitute pictures were used.'}
-    fmt = image_audit.get('test_format') or detect_format(full)
+    fmt = resolve_format(meta,image_audit.get('test_format') or detect_format(full),reviewed=bool(image_audit.get('test_format')))
     if image_audit.get('source_title'):
         meta.setdefault('source',image_audit['source_title'])
     for k in ("testSize", "passMark", "sections"):
-        meta.setdefault(k, fmt[k])
+        meta[k]=fmt[k]
+    meta["formatConfidence"]=fmt["confidence"]
+    if target<fmt["testSize"]:
+        raise UserGenerationError("Question target is smaller than the required test size.")
     samples = ingest_samples(full)       # official sample questions, verbatim (if any)
     if progress: progress(0,1,len(visual),image_audit['message'])
     chunks = chunk_pages(pages)
@@ -314,5 +362,6 @@ def run_full(pdf_bytes=None, text=None, meta=None, model=None, target=330, progr
     ds = build_dataset(meta, (visual + samples + qs)[:target], unit=meta.get("unit", "km/h"))
     image_audit['images_count']=sum(bool(q.get('image')) for q in ds['questions'])
     ds['imageAudit']=image_audit
+    require_complete_dataset(ds)
     if progress: progress(len(chunks), len(chunks), len(ds["questions"]), "done")
     return ds

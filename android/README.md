@@ -2,7 +2,7 @@
 
 ## Install on a phone
 
-1. [Download the signed **`Road-Trip-Practice-1.0.1.apk`**](https://github.com/OrangeLore/Drivers-Test/releases/download/android-v1.0.1/Road-Trip-Practice-1.0.1.apk) onto the phone.
+1. [Download the latest signed **Road Trip Practice APK**](https://github.com/OrangeLore/Drivers-Test/releases/latest) onto the phone.
    GitHub's **Download ZIP** is source code, not an Android installer.
 2. Open it from **My Files → Downloads**.
 3. If Android asks, temporarily allow **Install unknown apps** for My Files (or the browser used).
@@ -19,6 +19,35 @@ There is no account, Python installation, running computer, internet connection 
 A system Android app-install dialog is normal for an APK installed outside Google Play.
 
 ## Optional rewards
+
+### 1.0.4: more rewarding learning milestones
+
+Seven new milestones directly award cosmetics for a genuine practice pass, exploring 75 distinct
+questions, correcting 10 distinct mistakes, mastering one or three topic groups, remembering 25
+questions after spaced review, and improving a comparable practice score. The garage explains each
+criterion and progress; the results screen announces new milestone rewards even with pop-ups off.
+Previously earned items, coins, achievements and opt-in settings are retained. No penalty for
+mistakes or missed days, no random purchase, and no real-world driving qualification is implied.
+
+### Local development increment 1.0.3: Alberta content and optional updates
+
+In Settings, **Check for updates** checks the official public GitHub release metadata. Automatic
+checking on launch is off unless enabled on this device. When a newer validated Android APK is
+available, tap **Open official update** to open it in the browser. Android prompts for installation and
+verifies the same signing certificate and increasing versionCode. No automatic download/install, learner
+data, analytics or tracking. Offline study and native speech work without a network connection.
+
+### Local development increment 1.0.2: whole-interface scaling
+
+In the supplied 1.0.2 APK, open **Settings → Whole-interface scale**. Use the slider or Smaller/Larger
+buttons to choose **80–125%** in 5% steps. **Reset interface to 100%** restores the default. The
+setting scales controls, pictures and text together, is saved on this device across nickname
+profiles, and is separate from the existing text-size controls. It makes no network requests.
+
+This increment implements scaling only. The separately requested, tap-to-check/download GitHub
+updater is not implemented in 1.0.2; there is no placeholder Update button or added internet permission.
+Install newer APKs as normal signed updates over the existing app to retain progress. The release
+page above shows the current published installer; do not uninstall the app for an update.
 
 A first-start choice is saved separately for each nickname profile. **Settings → Optional achievements
 & rewards** can change it later. Disabling rewards stops new awards and hides the game, without
@@ -58,8 +87,8 @@ the reward collection. Read-aloud is optional and requires an installed offline 
 ## What stays on the phone
 
 Profiles, scores, reward wallets and collections remain in Android's private app storage. Nickname
-profiles on a shared phone are not password-separated accounts. The app requests no permissions,
-including **no INTERNET permission**, has no analytics or ads, blocks external WebView requests,
+profiles on a shared phone are not password-separated accounts. The app requests only INTERNET
+permission in 1.0.3 for the optional native update check, has no analytics or ads, blocks external WebView requests,
 and disables cloud backup and device-transfer backup for its app data.
 
 Read-aloud uses an installed English voice that Android reports as offline. If no suitable voice is

@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -22,17 +23,19 @@ class AutomaticHandbookImageTests(unittest.TestCase):
         with patch.object(handbook_images,'load_profile',return_value=profile):
             questions,audit=handbook_images.reviewed_questions(source)
             with patch.object(generator,'extract_text_from_bytes',return_value=[(1,'Reviewed handbook unit test text.')]), patch.object(generator,'llm_chat',side_effect=AssertionError('Reviewed pictures must not need an LLM')):
-                dataset=generator.run_full(meta={'key':'sample','name':'Sample'},pdf_bytes=source,model='not-running',target=36)
-        self.assertEqual(36,len(dataset['questions']))
+                dataset=generator.run_full(meta={'key':'sample','name':'Sample'},pdf_bytes=source,model='not-running',target=len(profile['assets']))
+        self.assertEqual(37,len(dataset['questions']))
         self.assertEqual(25,dataset['passMark'])
         self.assertEqual('reviewed_source',audit['status'])
-        self.assertEqual(36,len(questions))
+        self.assertEqual(37,len(questions))
         self.assertTrue(all(q['image'].startswith('data:image/png;base64,') for q in questions))
         yield_ahead=next(q for q in questions if 'upward arrow' in q['alt'] and 'triangle' in q['alt'])
         self.assertIn('yield',yield_ahead['options'][yield_ahead['answer']].lower())
         for question,asset in zip(questions,profile['assets']):
             png=base64.b64decode(question['image'].split(',',1)[1],validate=True)
             self.assertEqual(asset['png_sha256'],hashlib.sha256(png).hexdigest())
+            self.assertEqual(asset['asset_id'],question['imageProvenance']['asset_id'])
+            self.assertEqual(asset['artwork_kind'],question['imageProvenance']['artwork_kind'])
 
     def test_changed_edition_is_flagged_instead_of_reusing_old_pictures(self):
         import handbook_images
@@ -89,9 +92,11 @@ class AutomaticHandbookImageTests(unittest.TestCase):
         dataset={'questions':[question]*36,'testSize':30,'passMark':25}
         for extra in ([],['--testsize','30','--passmark','25']):
             with self.subTest(arguments=extra):
-                args=['generate_dataset','--pdf','fixture.pdf','--key','sample','--name','Sample','--n','36','--out','fixture.json']+extra
-                with patch.object(sys,'argv',args), patch.object(Path,'read_bytes',return_value=b'%PDF-unit-fixture'), patch.object(Path,'write_text'), patch.object(generator,'run_full',return_value=dataset) as run:
-                    generate_dataset.main()
+                with tempfile.TemporaryDirectory() as folder:
+                    target=str(Path(folder)/'fixture.json')
+                    args=['generate_dataset','--pdf','fixture.pdf','--key','sample','--name','Sample','--n','36','--out',target]+extra
+                    with patch.object(sys,'argv',args), patch.object(Path,'read_bytes',return_value=b'%PDF-unit-fixture'), patch.object(generator,'run_full',return_value=dataset) as run:
+                        generate_dataset.main()
                 meta=run.call_args.kwargs['meta']
                 if extra:
                     self.assertEqual(25,meta['passMark'])

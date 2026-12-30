@@ -1,6 +1,7 @@
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 import fetch_signs
 
@@ -22,6 +23,11 @@ class DownloadSecurityTests(unittest.TestCase):
         for reference in ['data:image/svg+xml;base64,PHN2Zy8+', 'data:text/html;base64,c2NyaXB0', 'data:image/png;base64,c2NyaXB0']:
             with self.subTest(reference=reference), self.assertRaises(ValueError):
                 fetch_signs.validate_svg(('<svg><image href="'+reference+'"/></svg>').encode())
+
+    def test_legacy_downloader_cannot_replace_reviewed_asset(self):
+        with patch.object(fetch_signs.urllib.request,'build_opener',side_effect=AssertionError('No network')), patch('builtins.open',side_effect=AssertionError('No file write')):
+            with self.assertRaisesRegex(SystemExit,'disabled'):
+                fetch_signs.main()
 
 if __name__=='__main__':
     unittest.main()

@@ -29,7 +29,11 @@ def reviewed_questions(pdf_bytes, limit=60):
             'status':'unreviewed_source','images_count':0,
             'message':'This handbook edition has no reviewed picture profile. Uncertain pictures were not attached; text questions still require review.',
         }
+    if profile.get('schema_version')!=2 or profile.get('profile_id')!='ab-class7-spring-2026':
+        raise ValueError('Unsupported reviewed picture profile')
     assets=profile['assets']
+    if len({asset.get('asset_id') for asset in assets})!=len(assets) or len({asset.get('file') for asset in assets})!=len(assets):
+        raise ValueError('Duplicate reviewed picture identity')
     questions=[]
     for asset in assets[:limit]:
         filename=asset['file']
@@ -38,7 +42,11 @@ def reviewed_questions(pdf_bytes, limit=60):
         file=IMAGES/filename
         if file.is_symlink() or file.resolve().parent!=IMAGES.resolve() or file.stat().st_size>2*1024*1024:
             raise ValueError('Invalid reviewed picture asset')
+        if asset.get('asset_id')!='ab-2026-'+file.stem or asset.get('artwork_kind') not in ('official_crop','reference_adaptation') or asset.get('builtin_question_ids') is None:
+            raise ValueError('Unsupported reviewed picture identity')
         text=file.read_text(encoding='utf-8')
+        if hashlib.sha256(text.encode('utf-8')).hexdigest()!=asset.get('svg_sha256_lf'):
+            raise ValueError('Reviewed picture SVG checksum failed')
         match=re.search(r'href="data:image/png;base64,([A-Za-z0-9+/=]+)"',text)
         if not match:
             raise ValueError('Reviewed picture is missing its source PNG')
@@ -52,9 +60,10 @@ def reviewed_questions(pdf_bytes, limit=60):
             raise ValueError('Reviewed picture has no valid teaching mapping')
         question['image']='data:image/png;base64,'+base64.b64encode(png).decode('ascii')
         question['source']='Alberta Driver’s Guide 2026, p. %d (PDF page %d)' % (asset['printed_page'],asset['pdf_page'])
-        question['grounding']='Reviewed source-handbook picture and question mapping; '+profile['attribution']
+        question['grounding']=('Reviewed source-handbook picture' if asset['artwork_kind']=='official_crop' else 'Reviewed source-reference adaptation; official wordmark omitted')+' and question mapping; '+profile['attribution']
         question['imageProvenance']={
-            'status':'reviewed_source','asset':filename,'source_url':profile['source_url'],
+            'status':'reviewed_source','asset':filename,'asset_id':asset['asset_id'],
+            'artwork_kind':asset['artwork_kind'],'source_pdf_sha256':profile['source_pdf_sha256'],'source_url':profile['source_url'],
             'pdf_page':asset['pdf_page'],'printed_page':asset['printed_page'],
             'png_sha256':asset['png_sha256'],
         }
@@ -64,5 +73,5 @@ def reviewed_questions(pdf_bytes, limit=60):
         'source_title':profile['source_title'],'source_url':profile['source_url'],
         'jurisdiction':profile['jurisdiction'],'test_format':profile['test_format'],
         'attribution':profile['attribution'],'licence_url':profile['licence_url'],
-        'message':'Recognized the reviewed Alberta 2026 handbook. Pictures reuse the verified source crops and checked question mappings, not AI drawings.',
+        'message':'Recognized the reviewed Alberta 2026 handbook. Pictures reuse verified source crops and one reviewed route-marker adaptation, not generic or AI-drawn replacements.',
     }

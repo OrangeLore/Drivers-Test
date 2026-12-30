@@ -47,7 +47,7 @@ test('repairing mistakes is recorded without paying a question twice or deleting
  let s=R.awardSession(R.setEnabled(R.fresh(),true),session('first')).state;
  s=R.awardSession(s,session('wrong',false)).state;const again=R.awardSession(s,session('repair'));
  assert.equal(again.coins,0);assert.equal(again.recovered,10);assert.equal(again.state.recovered,10);
- assert.deepEqual(again.state.owned,s.owned);assert.equal(again.state.coins,s.coins);
+ assert.ok(s.owned.every(id=>again.state.owned.includes(id)));assert.ok(again.state.owned.includes('card-comeback'));assert.equal(again.state.coins,s.coins);
 });
 test('a mistake must be repaired before a later spaced answer counts as mastery',()=>{
  let s=R.awardSession(R.setEnabled(R.fresh(),true),session('first')).state;
@@ -81,5 +81,5 @@ test('old saves migrate safely and silent pop-ups still retain earned badges',()
  const s=R.restore({version:1,enabled:true,coins:41,earned:80,popups:false,unlocked:['mirror','mirror','unknown'],owned:['car-coral'],selected:{car:'car-coral'}});
  assert.equal(s.coins,41);assert.equal(s.selected.car,'car-coral');assert.deepEqual(s.unlocked,['mirror']);assert.equal(s.popups,false);
  const result=R.awardSession(s,session('silent'));assert.equal(result.state.popups,false);assert.ok(result.state.unlocked.includes('first-session'));
- assert.equal(R.achievements.length,13);assert.equal(new Set(R.achievements.map(a=>a.id)).size,13);
+ assert.equal(R.achievements.length,20);assert.equal(new Set(R.achievements.map(a=>a.id)).size,20);
 });

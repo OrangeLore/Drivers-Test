@@ -21,8 +21,11 @@ in project documentation. Runtime logs and generated data must stay untracked.
 ## Offline Android edition
 
 `android/MainActivity.java` hosts only bundled allowlisted assets through an intercepted virtual HTTPS
-origin; it is not a server and opens no listening socket. There is no INTERNET permission. External
-requests, file/content navigation, mixed content and automatic app-data backups are disabled.
+origin; it is not a server and opens no listening socket. WebView external requests, file/content
+navigation, mixed content and automatic app-data backups are disabled. The native 1.0.3 update
+bridge has INTERNET permission only to check the fixed public GitHub release endpoint on request or
+explicit device opt-in; it accepts no URL from JavaScript, no redirects, no private data, and opens a
+strictly matched asset in the browser. The operating system verifies signatures and requires installation confirmation.
 Its narrow `NativeSpeech` bridge supports only installed offline text-to-speech and Stop; it cannot
 open files, URLs or intents. Release WebView debugging is off.
 

@@ -29,7 +29,14 @@
         "topic": "Signs",
         "diff": "easy",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-stop",
+      "builtin_question_ids": [
+        201
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "d567f4be3173151e40cdeb23170de75df9bed3fc6e05e901886d41e11986c26d",
+      "builtin_source": "Ch.2 Traffic regulatory signs (p.26)"
     },
     {
       "file": "yield.svg",
@@ -55,7 +62,14 @@
         "topic": "Signs",
         "diff": "easy",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-yield",
+      "builtin_question_ids": [
+        202
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "b98a482edf098bb0072b67fca4642de5344123738cdf62f03a2fd0c286aa8cfe",
+      "builtin_source": "Ch.2 Traffic regulatory signs (p.26)"
     },
     {
       "file": "donotenter.svg",
@@ -81,7 +95,14 @@
         "topic": "Signs",
         "diff": "easy",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-donotenter",
+      "builtin_question_ids": [
+        207
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "9014e4e3176f13c57fc9602c8211075627fbd5c629c8f3b13f368c97481ac330",
+      "builtin_source": "Ch.2 Traffic regulatory signs (p.26)"
     },
     {
       "file": "speed50.svg",
@@ -107,7 +128,14 @@
         "topic": "Speed Limits",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-speed50",
+      "builtin_question_ids": [
+        203
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "2d8e9e4b29cdf337f880e3e011ba4f136c04311413baca1a6996996dd5b8bda9",
+      "builtin_source": "Ch.2 Speed limit signs (p.27)"
     },
     {
       "file": "oneway.svg",
@@ -133,7 +161,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-oneway",
+      "builtin_question_ids": [
+        208
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "42fa721dc708f58324b5e213b15318fdbe51664d963ec1c15e4bbbf2b8eeac43",
+      "builtin_source": "Ch.2 Traffic direction signs (p.27)"
     },
     {
       "file": "twoway.svg",
@@ -149,7 +184,7 @@
       "question": {
         "q": "What does this sign mean?",
         "options": [
-          "Two-way traffic ahead",
+          "Two-way traffic",
           "One-way street",
           "Divided highway begins",
           "Merging traffic"
@@ -159,7 +194,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-twoway",
+      "builtin_question_ids": [
+        211
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "08965588cf538fb9af77667341c27021aff788160799eac42df30471999587f6",
+      "builtin_source": "Ch.2 Traffic direction signs (p.27)"
     },
     {
       "file": "keepright.svg",
@@ -185,7 +227,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-keepright",
+      "builtin_question_ids": [
+        600
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "5008b26e7daefa4d6e5a55c78567acb5a9058ba354356942c849baf788374012",
+      "builtin_source": "Ch.2 Traffic direction signs (p.27)"
     },
     {
       "file": "noleft.svg",
@@ -211,7 +260,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-noleft",
+      "builtin_question_ids": [
+        204
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "ebc804e457dbd15ccf946d77ff1e5556c606ef9f01a9b0c8ea05d84a86b74a2f",
+      "builtin_source": "Ch.2 Prohibitive signs (p.29)"
     },
     {
       "file": "nouturn.svg",
@@ -237,7 +293,14 @@
         "topic": "U-turns",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-nouturn",
+      "builtin_question_ids": [
+        205
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "c2e85a0807ec4dbd6e96bb845a44ae430d7e0ab1a3a6c8fc5774eb94dc63d4a7",
+      "builtin_source": "Ch.2 Prohibitive signs (p.29)"
     },
     {
       "file": "nopass.svg",
@@ -263,7 +326,14 @@
         "topic": "Passing",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-nopass",
+      "builtin_question_ids": [
+        216
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "08f051a9cd68499887064210b94e24f6ad46ac794413df7481b21eefe69407ee",
+      "builtin_source": "Ch.2 Prohibitive signs (p.29)"
     },
     {
       "file": "noparking.svg",
@@ -279,17 +349,24 @@
       "question": {
         "q": "What does this sign mean?",
         "options": [
-          "No parking",
+          "No parking in the direction indicated by the arrow",
           "Free parking here",
           "Parking for persons with disabilities",
           "Rest area ahead"
         ],
         "answer": 0,
-        "alt": "The letter P inside a red circle with a diagonal red line through it.",
+        "alt": "A black P crossed by a red diagonal bar, with a right-pointing arrow beneath.",
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-noparking",
+      "builtin_question_ids": [
+        206
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "8ef3af74f0a9f8bb173fe65ec950637462e0124cbcc84e9226ee3d7b6d4ff760",
+      "builtin_source": "Ch.2 Parking and stopping not permitted (p.30)"
     },
     {
       "file": "no-trucks.svg",
@@ -315,7 +392,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-no-trucks",
+      "builtin_question_ids": [
+        601
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "895c17ecbc242b9ef611094676d9700bcefbde5715662f36c6a95045446c7ec9",
+      "builtin_source": "Ch.2 Prohibitive signs (p.30)"
     },
     {
       "file": "no-bicycles.svg",
@@ -341,7 +425,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-no-bicycles",
+      "builtin_question_ids": [
+        602
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "8be1911a9a526f9d098bee6276241c4bbe69fcd95589178aa9ae5b1cffbad50d",
+      "builtin_source": "Ch.2 Prohibitive signs (p.30)"
     },
     {
       "file": "no-pedestrians.svg",
@@ -367,7 +458,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-no-pedestrians",
+      "builtin_question_ids": [
+        603
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "2c005c60afec6077bdc1d40e83850464eb0da0e3df2d6e09a1631ad33052507e",
+      "builtin_source": "Ch.2 Prohibitive signs (p.30)"
     },
     {
       "file": "school.svg",
@@ -393,7 +491,14 @@
         "topic": "School & Playground Zones",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-school",
+      "builtin_question_ids": [
+        213
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "6bcc1bab5f42f8aadfea934af6d849bfe5fba145cf97d94551b0b545a0e6748b",
+      "builtin_source": "Ch.2 School area (p.31)"
     },
     {
       "file": "school-zone.svg",
@@ -419,7 +524,14 @@
         "topic": "School & Playground Zones",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-school-zone",
+      "builtin_question_ids": [
+        621
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "e3ee955839778d13ed843289527c31f6e2a0df41c90111dcd14dbf38dcabe474",
+      "builtin_source": "Ch.2 School zone (pp.30–31)"
     },
     {
       "file": "playground.svg",
@@ -445,7 +557,14 @@
         "topic": "School & Playground Zones",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-playground",
+      "builtin_question_ids": [
+        214
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "c0ebbce466f51cffecea73593f2b4f75c7cf30e67af005d662a968f46a849b0f",
+      "builtin_source": "Ch.2 Playground area (p.32)"
     },
     {
       "file": "disabled-parking.svg",
@@ -461,7 +580,7 @@
       "question": {
         "q": "What does this sign mean?",
         "options": [
-          "Parking reserved for persons with disabilities (permit required)",
+          "Parking reserved for vehicles displaying an identifying disability placard or licence plate",
           "Hospital ahead",
           "Wheelchair ramp",
           "First aid station"
@@ -471,7 +590,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-disabled-parking",
+      "builtin_question_ids": [
+        605
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "42d273611f4e954950b2c3654aa7d65bdb84721d4146612fe018263bca05ec4a",
+      "builtin_source": "Ch.2 Parking for persons with disabilities (p.32)"
     },
     {
       "file": "ped.svg",
@@ -497,7 +623,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-ped",
+      "builtin_question_ids": [
+        209
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "56bbfdbbfceb03059b8e971aec515118480d67beeb2852a6ce52aa173e19de41",
+      "builtin_source": "Ch.2 Warning signs (p.34)"
     },
     {
       "file": "curve.svg",
@@ -523,7 +656,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-curve",
+      "builtin_question_ids": [
+        210
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "3069a7b239a6998521830ab00e2634a895d6765ee6a8f1a8dc83dd6c3d271c41",
+      "builtin_source": "Ch.2 Warning signs (p.33)"
     },
     {
       "file": "railway.svg",
@@ -549,7 +689,14 @@
         "topic": "Railway Crossings",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-railway",
+      "builtin_question_ids": [
+        215
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "4341503488effdab6606079b3da118a1d57ad8cfbaf3c0e32ce08589dd107bc3",
+      "builtin_source": "Ch.2 Warning signs (p.34)"
     },
     {
       "file": "merge.svg",
@@ -575,7 +722,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-merge",
+      "builtin_question_ids": [
+        212
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "05bbee6611e58f54c2e1bcc410ae939eb48ff145bb7235bdbca39d70f7dc02c8",
+      "builtin_source": "Ch.2 Warning signs (p.34)"
     },
     {
       "file": "stop-ahead.svg",
@@ -601,7 +755,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-stop-ahead",
+      "builtin_question_ids": [
+        606
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "4294df3b4ec13bf80af3916be21a390ab183a8307111b2107c53161c050ab3a0",
+      "builtin_source": "Ch.2 Warning signs (p.33)"
     },
     {
       "file": "yield-ahead.svg",
@@ -627,7 +788,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-yield-ahead",
+      "builtin_question_ids": [
+        607
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "cfbd3249c8c0ed2779f9f95027edf6f4ec8032232f6ac19d7e2ec4032f0f2683",
+      "builtin_source": "Ch.2 Warning signs (p.33)"
     },
     {
       "file": "signal-ahead.svg",
@@ -653,7 +821,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-signal-ahead",
+      "builtin_question_ids": [
+        608
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "7a75da76c615e567b2452196a8f77dc994ca31a9d5f2b5490490330867811ecd",
+      "builtin_source": "Ch.2 Warning signs (p.33)"
     },
     {
       "file": "bump.svg",
@@ -679,7 +854,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-bump",
+      "builtin_question_ids": [
+        609
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "6c60697a3ae9a6743646e62764a0bd8419d6f88f6109391dfa6506a13ab8eba4",
+      "builtin_source": "Ch.2 Warning signs (p.35)"
     },
     {
       "file": "lane-ends.svg",
@@ -705,7 +887,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-lane-ends",
+      "builtin_question_ids": [
+        610
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "49b3850b3008978d80a6d680583fca155de91d3b6a09c354038ce14afeabce18",
+      "builtin_source": "Ch.2 Warning signs (p.35)"
     },
     {
       "file": "animal-crossing.svg",
@@ -731,7 +920,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-animal-crossing",
+      "builtin_question_ids": [
+        611
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "01cc5501dbb82362bce2cb75a62b5a3f6fcb74900e81e8c84dba77dc39948177",
+      "builtin_source": "Ch.2 Warning signs (p.34)"
     },
     {
       "file": "bicycle-crossing.svg",
@@ -757,7 +953,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-bicycle-crossing",
+      "builtin_question_ids": [
+        612
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "857ec6eca60326d4727a4f5048f5e510df8d8e9f4d61dcfb8b920af7a630c3c1",
+      "builtin_source": "Ch.2 Warning signs (p.34)"
     },
     {
       "file": "flag-person.svg",
@@ -783,7 +986,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-flag-person",
+      "builtin_question_ids": [
+        613
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "e5d25651657949bf19b5839cf25c65209e793bec52d596983dc47f33a9ef3bfc",
+      "builtin_source": "Ch.2 Construction zones (p.37)"
     },
     {
       "file": "construction-worker.svg",
@@ -793,9 +1003,9 @@
         268,
         282,
         357,
-        375
+        371
       ],
-      "png_sha256": "bd15c0de16d36e99210c0ca9ab1a3f2eb7300a9c3ddf0fb6035eda3c4ddd0a84",
+      "png_sha256": "3915342c8cbcd79bbc636c5ec9bbd5aca0d4a15ecb3a253b69ba903e5803701d",
       "question": {
         "q": "What does this orange sign mean?",
         "options": [
@@ -809,7 +1019,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-construction-worker",
+      "builtin_question_ids": [
+        614
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "7113f26f336be68ad92f609e9e8820f09d3f09f9237eb8515297fd91770f260f",
+      "builtin_source": "Ch.2 Construction zones (p.37)"
     },
     {
       "file": "detour.svg",
@@ -835,7 +1052,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-detour",
+      "builtin_question_ids": [
+        615
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "60fa7a6e14e2a9d8848567cc7662579f45c156c4664986639a52d55862ca7fb6",
+      "builtin_source": "Ch.2 Construction zones (p.37)"
     },
     {
       "file": "hospital.svg",
@@ -861,7 +1085,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-hospital",
+      "builtin_question_ids": [
+        616
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "d9f0a18dc6651cea6fde819519cd01c7c32fef306134c114eab1d3a3143a50ab",
+      "builtin_source": "Ch.2 Information and guide signs (p.36)"
     },
     {
       "file": "gas-services.svg",
@@ -887,7 +1118,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-gas-services",
+      "builtin_question_ids": [
+        617
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "be991e167037898b56283e9339660845b2be53ec3e2099e4fc4caf94906c620e",
+      "builtin_source": "Ch.2 Information and guide signs (p.36)"
     },
     {
       "file": "hov-diamond.svg",
@@ -913,7 +1151,14 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-hov-diamond",
+      "builtin_question_ids": [
+        604
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "eb561ca89d21176aa18531ad2632bbbadd1856d37a18264af69ed50f6d023b5f",
+      "builtin_source": "Ch.2 Designated lane signs (p.28)"
     },
     {
       "file": "bus-lane.svg",
@@ -939,7 +1184,48 @@
         "topic": "Signs",
         "diff": "standard",
         "section": "signs"
-      }
+      },
+      "asset_id": "ab-2026-bus-lane",
+      "builtin_question_ids": [
+        620
+      ],
+      "artwork_kind": "official_crop",
+      "svg_sha256_lf": "f1c7f31fbcf5b8d7eb38d6a91e5967bbdaf70a929c39744e616c99c1a01998b5",
+      "builtin_source": "Ch.2 Designated lane signs (p.28)"
+    },
+    {
+      "file": "route-marker.svg",
+      "pdf_page": 38,
+      "printed_page": 36,
+      "artwork_kind": "reference_adaptation",
+      "source_numeral_rect_pts": [
+        25.0,
+        179.1,
+        58.3,
+        213.2
+      ],
+      "adaptation": "Source-faithful numbered shield and white sign; official stylized wordmark omitted, factual ALBERTA header recreated in neutral text.",
+      "question": {
+        "q": "What does this route marker show?",
+        "options": [
+          "The highway route number",
+          "A speed limit",
+          "A rest area",
+          "A city boundary"
+        ],
+        "answer": 0,
+        "alt": "A white Alberta highway route marker bearing the number 28.",
+        "topic": "Signs",
+        "diff": "standard",
+        "section": "signs"
+      },
+      "asset_id": "ab-2026-route-marker",
+      "builtin_question_ids": [
+        618
+      ],
+      "png_sha256": "333baf90394175db4931c0c3ae82cea8b9b8435a4eb9800f70036181a2c9e4a3",
+      "svg_sha256_lf": "ef93a748272f7f509c37c4a3be686cce683684b0366335aa3c5f68081fef6739",
+      "builtin_source": "Ch.2 Information and guide signs (p.36)"
     }
   ],
   "jurisdiction": "Alberta, Canada",
@@ -947,5 +1233,7 @@
     "testSize": 30,
     "passMark": 25,
     "sections": null
-  }
+  },
+  "profile_id": "ab-class7-spring-2026",
+  "schema_version": 2
 }

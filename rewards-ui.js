@@ -45,9 +45,20 @@
   popupToggle.textContent='Sarcastic pop-ups: '+(s.popups?'on':'off');popupToggle.setAttribute('aria-pressed',String(s.popups));popupToggle.disabled=!on;
   if(!on){pending=[];closeAnnouncement();}
   home.replaceChildren(el('h2','Your road trip'),el('p',s.coins+' coins · '+s.owned.filter(function(id){return id.indexOf('card-')===0;}).length+' collectible cards'));
+  if(on)home.appendChild(roadmap(s,true));
   home.appendChild(button('Visit your garage',function(){ctx.navigate('garage');refresh();}));
   if(s.enabled===null)openConsent();
   renderGarage(s);
+ }
+ function roadmap(s,compact){
+  var p=R.progress(s), milestones=[['mock-pass','Practice exam benchmark',p.practicePasses,1,'Reach the practice pass mark in a complete practice exam'],['weak-area-repair','Repair your weak spots',p.repaired,10,'Correct mistakes on 10 different questions'],['topic-mastery','Master a topic',p.topicMastered,1,'8 unique answered, 90% current accuracy and 3 spaced-mastered in one topic'],['question-explorer','Explore 75 questions',p.correct,75,'75 unique questions answered correctly'],['spaced-review','Remember after a break',p.spaced,25,'25 distinct spaced-mastered questions'],['score-climber','Raise your practice score',p.improved?1:0,1,'Improve your previous best by 3 answers and reach 80% in a comparable practice exam'],['topic-trio','Master three topics',p.topicMastered,3,'Reach the topic milestone in three topic groups']];
+  var view=panel(compact?'Your next milestone':'Road trip milestones');
+  if(p.pending)view.appendChild(el('p',p.pending+' previously studied Alberta '+(p.pending===1?'question has':'questions have')+' updated learning content. Review them during normal practice; your earned rewards and score history are kept.','muted'));
+  var unfinished=milestones.filter(function(m){return s.unlocked.indexOf(m[0])<0;});
+  if(compact){if(!unfinished.length)view.appendChild(el('p','All route milestones reached! Keep practising at your own pace.'));else{unfinished.sort(function(a,b){return b[2]/b[3]-a[2]/a[3];});milestones=unfinished.slice(0,1);}}
+  milestones.forEach(function(m){var done=s.unlocked.indexOf(m[0])>=0,item=R.catalog.find(function(x){return x.award===m[0];}),row=el('div',undefined,'rt-milestone'+(done?' completed':''));row.appendChild(el('strong',m[1]+(done?' - earned':'')));row.appendChild(el('p',m[4]+'; reward: '+item.name,'muted'));var bar=el('progress');bar.max=m[3];bar.value=done?m[3]:Math.min(m[2],m[3]);bar.setAttribute('aria-label',m[1]);row.appendChild(bar);row.appendChild(el('span',(done?'Earned':Math.min(m[2],m[3])+' / '+m[3]),'rt-progress-label'));view.appendChild(row);});
+  if(!compact){view.appendChild(el('h3','Topic practice progress'));view.appendChild(el('p','Current accuracy uses the latest answer for each question studied, not a full official exam. A missed question can lower accuracy, but never removes your earned cosmetics.','muted'));if(!p.topics.length)view.appendChild(el('p','Complete a practice session to begin collecting topic progress. Previous rewards are kept.'));p.topics.forEach(function(t){var row=el('div',undefined,'rt-topic-progress');row.appendChild(el('strong',t.topic+' ('+t.dataset+')'));row.appendChild(el('span',t.correct+'/'+t.seen+' currently correct | '+t.accuracy+'% | '+t.spaced+' spaced'+(t.mastered?' | topic milestone met':'')));view.appendChild(row);});}
+  return view;
  }
  function renderGarage(s){
   garage.replaceChildren();var heading=panel('Road Trip Garage');heading.appendChild(el('p','Chosen rewards, earned by learning. A game for your breaks — not a driving simulator.','muted'));
@@ -59,11 +70,13 @@
   var vehicle=el('div',undefined,'rt-car');vehicle.style.setProperty('--car-color',car.color);vehicle.appendChild(el('span',sticker?sticker.icon:'🚘','rt-decal'));scene.appendChild(vehicle);scene.appendChild(el('p',car.name,'rt-car-name'));heading.appendChild(scene);
   var mastered=Object.values(s.questions).filter(function(q){return q.mastered;}).length,everMastered=Object.values(s.questions).filter(function(q){return q.paidMastery;}).length;
   heading.appendChild(el('p',s.coins+' coins available · '+mastered+' questions mastered across your test sets','rt-wallet'));
+  garage.appendChild(roadmap(s,false));
   var badges=panel('Achievements');var list=el('div',undefined,'rt-badges');
   R.achievements.forEach(function(a){var earned=s.unlocked.indexOf(a.id)>=0;list.appendChild(el('span',(earned?'✓ ':'○ ')+a.icon+' '+a.title,earned?'rt-badge earned':'rt-badge'));});badges.appendChild(list);garage.appendChild(badges);
   var shop=panel('Cards & garage shop');shop.appendChild(el('p','Choose what to unlock. Prices are earned coins only; nothing can be purchased with real money.','muted'));var grid=el('div',undefined,'rt-catalog');
-  R.catalog.forEach(function(item){var owned=s.owned.indexOf(item.id)>=0,chosen=s.selected[item.kind]===item.id;var cell=el('div',undefined,'rt-item '+(owned?'owned':''));cell.appendChild(el('div',item.icon,'rt-icon'));cell.appendChild(el('h3',item.name));cell.appendChild(el('p',owned?'In your collection':item.cost+' coins'));
-   if(!owned){var buy=button('Unlock',function(){var result=R.buy(state(),item.id);if(result.ok){persist(result.state);queueAchievements(result.achievements);showPending();}});buy.disabled=s.coins<item.cost;buy.setAttribute('aria-label','Unlock '+item.name+' for '+item.cost+' coins');cell.appendChild(buy);}
+  R.catalog.forEach(function(item){var owned=s.owned.indexOf(item.id)>=0,chosen=s.selected[item.kind]===item.id;var cell=el('div',undefined,'rt-item '+(owned?'owned':''));cell.appendChild(el('div',item.icon,'rt-icon'));cell.appendChild(el('h3',item.name));cell.appendChild(el('p',owned?'In your collection':item.award?'Earn by reaching its milestone':item.cost+' coins'));
+   if(!owned&&item.award){cell.appendChild(el('p','Milestone reward','muted'));}
+   else if(!owned){var buy=button('Unlock',function(){var result=R.buy(state(),item.id);if(result.ok){persist(result.state);queueAchievements(result.achievements);showPending();}});buy.disabled=s.coins<item.cost;buy.setAttribute('aria-label','Unlock '+item.name+' for '+item.cost+' coins');cell.appendChild(buy);}
    else if(item.kind!=='card'){var equip=button(chosen?'Equipped':'Equip',function(){var result=R.equip(state(),item.id);if(result.ok)persist(result.state);});equip.disabled=chosen;equip.setAttribute('aria-label',(chosen?'Equipped: ':'Equip ')+item.name);cell.appendChild(equip);}
    grid.appendChild(cell);
   });shop.appendChild(grid);garage.appendChild(shop);
@@ -87,6 +100,6 @@
   var controls=el('div',undefined,'row');var back=button(selectedCar.axis==='h'?'← Move left':'↑ Move up',function(){shift(-1);});var forward=button(selectedCar.axis==='h'?'Move right →':'Move down ↓',function(){shift(1);});back.id='rtMoveBack';forward.id='rtMoveForward';back.disabled=forward.disabled=P.solved(board);controls.appendChild(back);controls.appendChild(forward);controls.appendChild(button('Reset puzzle',function(){openLevel(level);}));area.appendChild(controls);
  }
  function complete(session){last=R.awardSession(state(),session);ctx.put(last.state);refresh();queueAchievements(last.achievements);return last;}
- function resultMessage(){if(state().enabled!==true)return '';return last&&last.coins?' Road trip: +'+last.coins+' coins'+(last.mastered?' · '+last.mastered+' newly mastered':'')+'. Visit your garage to choose a reward.':' No coins lost. Earn more by learning new questions or revisiting them after a rest.';}
+ function resultMessage(){if(state().enabled!==true)return '';var text=last&&last.coins?' Road trip: +'+last.coins+' coins'+(last.mastered?' | '+last.mastered+' newly mastered':'')+'.':' No coins lost.';var items=last?R.catalog.filter(function(item){return item.award&&last.achievements.some(function(a){return a.id===item.award;});}):[];if(items.length)return text+' Milestone unlocked: '+items.map(function(item){return item.name;}).join(', ')+'. Visit your garage.';return last&&last.coins?text+' Visit your garage to choose a reward.':text+' Earn more by learning new questions or revisiting them after a rest.';}
  refresh();return {refresh:refresh,complete:complete,showPending:showPending,resultMessage:resultMessage,ensureChoice:function(){if(state().enabled===null){openConsent();return false;}return true;}};
 }};})(window);

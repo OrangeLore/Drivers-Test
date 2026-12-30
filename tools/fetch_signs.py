@@ -1,17 +1,7 @@
 #!/usr/bin/env python3
-"""
-fetch_signs.py — download REAL, public-domain official road-sign images into images/ so the app
-shows genuine signs (US MUTCD / Wikimedia Commons), never hand-drawn or synthesized ones.
-
-Driven by tools/sign_sources.json:  { "stop.svg": "https://.../Stop_sign.svg", ... }
-Only put public-domain / freely-licensed source URLs in that file. Run once:
-
-    python tools/fetch_signs.py
-
-Filenames must match what the question sets reference (see tools/sign_library.json). Diagram-style
-illustrations (intersection/right-of-way scenarios) have no standard public-domain equivalent and
-are intentionally left out — those questions stay text-only unless a real figure is extracted from a
-handbook PDF via extract_figures.py.
+"""Legacy SVG validation helpers. Direct downloads into built-in sign assets are retired.
+Use a checksum-verified official handbook and its reviewed source profile instead.
+Unreviewed external sign artwork must never override an Alberta study image.
 """
 import json, os, re, urllib.request, urllib.parse
 
@@ -48,33 +38,9 @@ def validate_svg(data):
                 raise ValueError('External or active SVG attributes are not allowed')
 
 def main():
-    src = json.load(open(SOURCES, encoding="utf-8"))
-    os.makedirs(IMAGES, exist_ok=True)
-    ok = fail = skip = 0
-    for fn, url in src.items():
-        if fn.startswith("_"):
-            continue
-        if not url:
-            print("skip (no url yet):", fn); skip += 1; continue
-        try:
-            validate_source(fn, url)
-            class SafeRedirect(urllib.request.HTTPRedirectHandler):
-                def redirect_request(self, req, fp, code, msg, headers, newurl):
-                    validate_source(fn, newurl)
-                    return super().redirect_request(req, fp, code, msg, headers, newurl)
-            req = urllib.request.Request(url, headers={"User-Agent": "driver-practice-test/1.0"})
-            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), SafeRedirect())
-            with opener.open(req, timeout=30) as response:
-                data = response.read(2 * 1024 * 1024 + 1)
-            if len(data) > 2 * 1024 * 1024:
-                raise ValueError('Image exceeds limit')
-            validate_svg(data)
-            with open(os.path.join(IMAGES, fn), "wb") as f:
-                f.write(data)
-            print("saved", fn, "(%d bytes)" % len(data)); ok += 1
-        except Exception as e:
-            print("FAIL", fn, "->", e); fail += 1
-    print("done: %d saved, %d skipped, %d failed" % (ok, skip, fail))
+    # Even a recognized filename and a safe SVG do not prove jurisdiction,
+    # visual correctness, licence, or question association. Fail before I/O.
+    raise SystemExit('Direct sign downloads are disabled. Rebuild the reviewed official source profile instead.')
 
 if __name__ == "__main__":
     main()

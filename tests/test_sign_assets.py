@@ -28,14 +28,27 @@ class SignArtworkTests(unittest.TestCase):
         path=ROOT/'tools'/'sign_assets.json'
         self.assertTrue(path.exists())
         manifest=json.loads(path.read_text())
+        self.assertEqual('44674c9522de5fc61adb3a37a45b9cad549ebb941dd526b275b226fbc4b4d7d9',manifest['source_pdf_sha256'])
         self.assertTrue(manifest['source_url'].startswith('https://open.alberta.ca/'))
+        self.assertEqual(37,len(manifest['assets']))
+        self.assertEqual(36,sum(a['artwork_kind']=='official_crop' for a in manifest['assets']))
+        self.assertEqual(37,len({a['asset_id'] for a in manifest['assets']}))
         for entry in manifest['assets']:
             with self.subTest(file=entry['file']):
-                text=(ROOT/'images'/entry['file']).read_text()
+                text=(ROOT/'images'/entry['file']).read_text(encoding='utf-8')
+                self.assertEqual(entry['asset_id'],'ab-2026-'+Path(entry['file']).stem)
+                self.assertEqual(entry['svg_sha256_lf'],hashlib.sha256(text.encode('utf-8')).hexdigest())
                 data=re.search(r'href="data:image/png;base64,([A-Za-z0-9+/=]+)"',text)
                 self.assertIsNotNone(data)
                 assert data is not None
                 self.assertEqual(hashlib.sha256(base64.b64decode(data.group(1))).hexdigest(),entry['png_sha256'])
                 self.assertEqual(entry['pdf_page']-2,entry['printed_page'])
+
+    def test_route_marker_is_explicit_reference_adaptation_not_invented_legacy_shield(self):
+        entries={e['file']:e for e in json.loads((ROOT/'tools'/'sign_assets.json').read_text(encoding='utf-8'))['assets']}
+        self.assertEqual('reference_adaptation',entries['route-marker.svg']['artwork_kind'])
+        self.assertEqual([618],entries['route-marker.svg']['builtin_question_ids'])
+        self.assertEqual(36,entries['route-marker.svg']['printed_page'])
+        self.assertIn('wordmark omitted',(ROOT/'images'/'route-marker.svg').read_text(encoding='utf-8'))
 
 if __name__=='__main__':unittest.main()

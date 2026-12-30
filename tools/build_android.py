@@ -15,7 +15,7 @@ import tempfile
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
-WEB_FILES=('questions.js','questions_more.js','ontario.js','security.js','rewards.js','parking.js','rewards-ui.js','rewards.css','achievement-popups.css')
+WEB_FILES=('questions.js','questions_more.js','ontario.js','security.js','rewards.js','parking.js','rewards-ui.js','rewards.css','achievement-popups.css','android-settings.js','android-updates.js')
 
 
 def once(text,old,new):
@@ -33,7 +33,7 @@ def build_assets(output):
     html=html[:start]+'''  function hydrateStore(done){done();}
   function removeProfileData(id){
     Object.keys(KV).concat(Object.keys(LS)).forEach(function(k){
-      if(k==='rt_rewards_'+id||k==='ac7_set_'+id||k.indexOf('ac7_hist_'+id+'_')===0){delete KV[k];try{LS.removeItem(k);}catch(e){}}
+      if(k==='rt_rewards_'+id||k==='ac7_set_'+id||k.indexOf('ac7_hist_'+id+'_')===0){delete KV[k];try{LS.removeItem(k);if(LS.getItem(k)!==null)throw Error("Storage deletion not confirmed");}catch(e){warnStorage("Some profile records could not be confirmed deleted from device storage. Do not assume they were erased.");}}
     });
   }
 '''+html[end:]
@@ -47,14 +47,16 @@ def build_assets(output):
     html=html.replace('renderManage(); checkHealth();','renderManage();')
     html=once(html,"'history','manage','settings'].forEach", "'history','manage','settings','garage'].forEach")
     html=once(html,'    mode=which;','    if(rewardUI&&!rewardUI.ensureChoice())return;\n    rewardSessionId=uid();\n    mode=which;')
-    html=once(html,'    showResults(score,current.length,passed,detail,sectionResults);',"    if(rewardUI)rewardUI.complete({id:rewardSessionId,dataset:activeDatasetKey(),date:Date.now(),questions:detail.map(function(d){return {id:d.id,correct:d.correct,q:d.q,correctText:d.options[d.answer]};})});\n    showResults(score,current.length,passed,detail,sectionResults);\n    if(rewardUI){document.getElementById('resultMsg').textContent+=rewardUI.resultMessage();rewardUI.showPending();}")
+    html=once(html,'    showResults(score,current.length,passed,detail,sectionResults);',"    if(rewardUI)rewardUI.complete({id:rewardSessionId,dataset:activeDatasetKey(),date:Date.now(),mode:mode,passed:mode==='practice'&&passed,size:quizSession.size,passMark:quizSession.pass,difficulty:quizSession.difficulty,questions:detail.map(function(d){return {id:d.id,topic:d.topic,correct:d.correct,q:d.q,correctText:d.options[d.answer]};})});\n    showResults(score,current.length,passed,detail,sectionResults);\n    if(rewardUI){document.getElementById('resultMsg').textContent+=rewardUI.resultMessage();rewardUI.showPending();}")
     for name in ('renderHome','renderManage'):
         html=once(html,'  function '+name+'(){','  function '+name+'(){\n    if(rewardUI)rewardUI.refresh();')
-    html=once(html,"    show('home');\n  });",'''    rewardUI=RoadTripUI.mount({get:function(){return load('rt_rewards_'+activeProfileId(),null);},put:function(s){save('rt_rewards_'+activeProfileId(),s);},profile:activeProfileId,navigate:show});
+    html=once(html,"    show('home');\n  });",'''    RoadTripDevice.mount(document,LS);
+    RoadTripUpdates.mount(document,LS,window.NativeUpdates);
+    rewardUI=RoadTripUI.mount({get:function(){return load('rt_rewards_'+activeProfileId(),null);},put:function(s){save('rt_rewards_'+activeProfileId(),s);},profile:activeProfileId,navigate:show});
     show('home');
     window.roadTripBack=function(){var dialog=document.querySelector('dialog[open]');if(dialog){dialog.dispatchEvent(new Event('cancel',{cancelable:true}));return true;}if(!document.getElementById('screen-home').classList.contains('hidden'))return false;if(!document.getElementById('screen-test').classList.contains('hidden')&&!confirm('Leave this test? Unfinished answers will not be saved.'))return true;show('home');return true;};
   });''')
-    html=once(html,'<script src="security.js"></script>','<script src="security.js"></script>\n<script src="rewards.js"></script>\n<script src="parking.js"></script>\n<script src="rewards-ui.js"></script>')
+    html=once(html,'<script src="security.js"></script>','<script src="security.js"></script>\n<script src="android-settings.js"></script>\n<script src="android-updates.js"></script>\n<script src="rewards.js"></script>\n<script src="parking.js"></script>\n<script src="rewards-ui.js"></script>')
     # Android uses its installed offline speech engine, never a network voice.
     html=once(html,'  function speak(text,btn){ if(!synth)',"  function speak(text,btn){ if(window.NativeSpeech){if(!NativeSpeech.speak(String(text).slice(0,12000),Number(settings.rate)||0.95))note('Install an offline English text-to-speech voice in Android Settings to use read-aloud.');return;} if(!synth)")
     html=once(html,'  function stopSpeak(){ if(synth)', '  function stopSpeak(){ if(window.NativeSpeech)NativeSpeech.stop(); if(synth)')

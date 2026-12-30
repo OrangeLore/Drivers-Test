@@ -1,0 +1,197 @@
+[
+  {
+    "id": 706,
+    "topic": "Traffic Signals",
+    "source": "Ch.2 Lane reversal signals (p.24)",
+    "q": "A lane-reversal signal above your lane shows a downward-pointing green arrow. What does it indicate?",
+    "options": [
+      "You may travel in that lane",
+      "Turn left immediately",
+      "The lane is closing",
+      "Oncoming traffic uses that lane"
+    ],
+    "answer": 0,
+    "diff": "standard",
+    "explanation": "A green downward lane arrow permits using that lane; a red X prohibits it."
+  },
+  {
+    "id": 707,
+    "topic": "Parking",
+    "source": "Ch.3 Hill parking (p.55)",
+    "q": "You park on the RIGHT side of a road, pointing uphill with a curb. Which wheel direction helps stop the vehicle rolling into traffic?",
+    "options": [
+      "Straight ahead",
+      "Right, toward the curb",
+      "Either direction if the brake is on",
+      "Left, toward the centre of the road"
+    ],
+    "answer": 3,
+    "diff": "standard",
+    "explanation": "For uphill parking with a curb, turn left and let the curb restrain the right front tire; apply the park brake."
+  },
+  {
+    "id": 708,
+    "topic": "Parking",
+    "source": "Ch.3 Hill parking (p.55)",
+    "q": "You park on the RIGHT side of a road, facing uphill with no curb. Where should the front wheels point?",
+    "options": [
+      "Left, toward the centre",
+      "Right, toward the road edge",
+      "Straight",
+      "Towards whichever axle is downhill"
+    ],
+    "answer": 1,
+    "diff": "standard",
+    "explanation": "Without a curb, pointing the wheels right helps a rolling vehicle move away from traffic."
+  },
+  {
+    "id": 709,
+    "topic": "Parking",
+    "source": "Ch.3 Hill parking (p.55)",
+    "q": "You park facing downhill on the RIGHT side of a road. Where should the front wheels point whether or not a curb is present?",
+    "options": [
+      "Straight ahead",
+      "Left",
+      "Right, toward road edge",
+      "Leave the steering free"
+    ],
+    "answer": 2,
+    "diff": "standard",
+    "explanation": "Right is the downhill position on the right side of the road; use the park brake and proper transmission selection."
+  },
+  {
+    "id": 710,
+    "topic": "Parking",
+    "source": "Ch.3 Do not park here (p.55)",
+    "q": "A vehicle is parked half a metre from a driveway access. Is this permitted merely because the driveway is unoccupied?",
+    "options": [
+      "No, keep at least 1.5 metres clear",
+      "Yes if hazard lights are on",
+      "Yes unless a car is leaving",
+      "Yes if parked under five minutes"
+    ],
+    "answer": 0,
+    "diff": "hard",
+    "explanation": "Do not park closer than 1.5 m from driveway/private roadway/garage access."
+  },
+  {
+    "id": 711,
+    "topic": "Right-of-Way",
+    "source": "Ch.4 Courtesy corners (p.59)",
+    "q": "Two drivers approach an all-way stop. One fully stops before the other arrives; both can proceed safely in turn. Who ordinarily goes first?",
+    "options": [
+      "The vehicle on the left regardless of arrival",
+      "The faster vehicle",
+      "The one turning left",
+      "The driver who arrived and stopped first"
+    ],
+    "answer": 3,
+    "diff": "standard",
+    "explanation": "At a courtesy intersection first arrival precedes later arrivals; use the right-side tiebreaker for simultaneous arrivals."
+  },
+  {
+    "id": 712,
+    "topic": "Right-of-Way",
+    "source": "Ch.4 Uncontrolled T-intersections (p.60)",
+    "q": "At an uncontrolled T-intersection, you are on the through road. Another vehicle approaches from your right on the terminating road at approximately the same time. Who must yield?",
+    "options": [
+      "The vehicle coming from the terminating road automatically",
+      "You must yield to the vehicle on your right",
+      "Neither driver has to yield",
+      "The vehicle with a lower speed"
+    ],
+    "answer": 1,
+    "diff": "standard",
+    "explanation": "The uncontrolled right-hand rule still applies at a T-intersection; the through road does not automatically confer priority."
+  },
+  {
+    "id": 713,
+    "topic": "Pedestrians",
+    "source": "Ch.8 Pedestrian safety (p.97)",
+    "q": "You approach an urban crosswalk and a pedestrian indicates intent to cross by pointing to the opposite side. They have not stepped into your lane. What must you do?",
+    "options": [
+      "Continue until they enter your lane",
+      "Honk and continue",
+      "Stop safely before the crosswalk and let them cross",
+      "Pass the pedestrian if the other lane is clear"
+    ],
+    "answer": 2,
+    "diff": "standard",
+    "explanation": "Respond to intention to cross, not only an already occupied crossing."
+  },
+  {
+    "id": 715,
+    "topic": "Turns",
+    "source": "Ch.4 Two-way left turn lanes (p.67)",
+    "q": "A centre lane is shared for left turns in both directions, bounded by a solid yellow line. You intend to turn into a driveway just ahead. May you cross the line to enter it near the turn?",
+    "options": [
+      "Only if you use hazard lights",
+      "Never",
+      "Yes, to overtake slow traffic as well",
+      "Yes, enter close to the turn and watch for opposing traffic"
+    ],
+    "answer": 3,
+    "diff": "standard",
+    "explanation": "The centre lane may be entered for a left turn, not travel or overtaking."
+  },
+  {
+    "id": 718,
+    "topic": "Emergency Vehicles",
+    "source": "Ch.6 Emergency vehicles (p.85); https://www.alberta.ca/reacting-to-emergency-vehicles",
+    "q": "On a one-way street an emergency vehicle approaches with its siren sounding. The nearest safe curb is on your left. What should you do?",
+    "options": [
+      "Signal, move safely to the nearest curb, stop and allow it to pass",
+      "Cross all lanes to the right regardless of risk",
+      "Stop in your current travel lane",
+      "Speed up to stay ahead"
+    ],
+    "answer": 0,
+    "diff": "standard",
+    "explanation": "On one-way roads the safe nearest curb may be on the left. Remain stopped until clear."
+  },
+  {
+    "id": 720,
+    "topic": "Demerit Points",
+    "source": "Ch.9 GDL drivers (p.108); https://www.alberta.ca/demerit-driving-suspension",
+    "q": "A GDL learner has accumulated 5 active demerit points. What consequence normally applies at that point under the demerit accumulation program?",
+    "options": [
+      "Automatic licence suspension at 5",
+      "A cautionary letter",
+      "No warning until 15",
+      "Permanent licence cancellation"
+    ],
+    "answer": 1,
+    "diff": "standard",
+    "explanation": "GDL drivers receive warning at 4–7 points; automatic suspension begins at 8."
+  },
+  {
+    "id": 721,
+    "topic": "Demerit Points",
+    "source": "Ch.9 Demerit point penalties specific to GDL (p.110)",
+    "q": "A Class 7 learner is convicted of driving during the restricted midnight–5 a.m. period. How many demerit points does the guide specify for that GDL-specific offence?",
+    "options": [
+      "1",
+      "4",
+      "2",
+      "7"
+    ],
+    "answer": 2,
+    "diff": "hard",
+    "explanation": "The Class 7 curfew offence carries two demerits under the table in the guide."
+  },
+  {
+    "id": 722,
+    "topic": "Demerit Points",
+    "source": "Ch.9 GDL drivers (p.108); https://www.alberta.ca/demerit-driving-suspension",
+    "q": "After serving a GDL demerit-point suspension, how many points remain on the licence on reinstatement under the current demerit program?",
+    "options": [
+      "3",
+      "0",
+      "7",
+      "15"
+    ],
+    "answer": 0,
+    "diff": "hard",
+    "explanation": "GDL reinstatement has three points, unlike seven for fully licensed non-GDL drivers."
+  }
+]

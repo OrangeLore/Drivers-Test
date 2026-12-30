@@ -1,5 +1,5 @@
 {
-  "_comment": "Curated Canadian study illustrations. Official Alberta crop provenance is in sign_assets.json; other files are schematics. Auto-attachment requires an exact curated sign name, not a substring guess. Symbols, directions, speed values and legal meanings must still be checked against the imported jurisdiction's official handbook. A related sign is not a substitute for an unavailable picture.",
+  "_comment": "Legacy descriptive vocabulary for review only; names, keywords and synonyms are not used to assign a graded image. Only exact approved handbook-source profile, stable asset ID, checksum, and reviewed question association can authorize a picture.",
   "signs": [
     { "file": "images/stop.svg", "synonyms": ["stop", "stop sign"] },
     { "file": "images/yield.svg", "synonyms": ["yield", "give way"] },

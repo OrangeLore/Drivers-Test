@@ -1,10 +1,17 @@
 # Sign-picture review
 
+## Current Alberta Class 7 qualification
+
+The actual released 1.0.2 source baseline (44413d2) was audited separately from the older Claude working directory. The older directory contained improvised North American graphics, but the released baseline already had 36 official 2026 crop images. All 36 prior embedded PNGs matched the exact pinned Spring 2026 Alberta guide pixel-for-pixel; no need to redraw valid graphics. The current revision preserves 35 unchanged, tightens the construction-worker crop to exclude adjacent caption fragments, and replaces the nonstandard green AB 2 schematic with a source-faithful white Alberta route-number sign showing 28. The latter intentionally uses a plain factual ALBERTA header instead of the official stylized wordmark (OGL does not grant official-mark rights); it is explicitly a reference adaptation, not an exact official crop or a government endorsement.
+
+All 48 built-in Alberta image questions now have a unique stable asset ID and exact question, source, alternative text, answer, artwork kind and SVG hash in `tools/sign_associations.json`. The 37 source-specific sign profile assets carry matching IDs and hashes, including the direction arrow on the no-parking sign (printed p.30). The other 11 visual items are clearly project-created teaching schematics, not mislabeled official sign art. An actual full bank/asset association test, exact PDF source rebuild check and focused Python tests gate future edits. Duplicate sign name or approximate caption matching cannot authorize a picture. The old direct external downloader is disabled to prevent possible US/MUTCD or generic graphics replacing a reviewed Alberta visual.
+
+Official guide source is Spring 2026, PDF publication dated 2026-05-28 (126 pages, 4,732,980 bytes, SHA-256 `44674c9522de5fc61adb3a37a45b9cad549ebb941dd526b275b226fbc4b4d7d9`); page 2 explicitly grants Open Government Licence – Alberta. Official traffic sign catalogue [5] is a secondary geometric reference; this app uses the exact reviewed handbook editions and never implies these are actual exam questions.
+
 ## What was checked
 
 The built-in question-to-picture mappings were reviewed, starting with 47 distinct image files.
-The revised app uses 48 distinct files: 36 source-handbook illustrations (35 replacements plus a
-new school-zone comparison) and 12 project schematics. Official artwork is cropped from the
+The revised app uses 48 distinct files: 36 exact source-handbook crops, one expressly reviewed route-marker adaptation, and 11 project schematics. Official artwork is cropped from the
 Government of Alberta’s Spring 2026 Driver’s Guide; Ontario sign meanings and lane-line wording
 were cross-checked against the official MTO handbook.[1][2][4]
 
@@ -95,6 +102,8 @@ reviewed crop rectangles, the source PDF checksum and a checksum for each embedd
 | `yield-ahead.svg` | 33 | Official handbook crop |
 | `yield.svg` | 26 | Official handbook crop |
 
+The route-marker asset is additionally reviewed using printed page 36: source numbered shield, adapted neutral header without a government wordmark, not an exact crop.
+
 ## Remaining schematic inventory
 
 These files were visually reviewed as teaching diagrams, **not represented as official sign artwork**:
@@ -109,7 +118,6 @@ These files were visually reviewed as teaching diagrams, **not represented as of
 | `mark-solidyellow.svg` | Solid centre-line diagram; Alberta and Ontario wording kept separate |
 | `mark-brokenyellow.svg` | Dashed centre-line diagram; browser dash rendering checked |
 | `mark-white.svg` | White lane divider with both cars travelling the same direction |
-| `route-marker.svg` | Generic route-number illustration, not a reproduction of a government crest |
 | `signal-red.svg` | Red lamp illuminated at the top |
 | `signal-yellow.svg` | Amber lamp illuminated in the middle |
 | `signal-greenarrow.svg` | Red lamp plus a green left arrow; question is about movement in that direction |
@@ -119,12 +127,12 @@ These files were visually reviewed as teaching diagrams, **not represented as of
 ### Automatic pictures during handbook import
 
 `tools/handbook_images.py` recognizes the exact reviewed source PDF by checksum and automatically
-uses its 36 bundled, checksum-verified PNG crops with the checked question/answer/alt mappings.
+uses its 37 bundled, checksum-verified reviewed pictures (36 crops and one route-marker adaptation) with the checked question/answer/alt mappings.
 No model is used to draw symbols, infer captions or decide which similar sign is pictured.
 These pictures are embedded in the generated JSON with source pages and attribution; they do not
 require a fresh crop review on every import of this same handbook edition.
 
-Request 36 questions for the complete picture-only set, with automatic test format. More questions
+Request 37 questions for the complete picture-only set, with automatic test format. More questions
 can be generated as text by the optional local model. Other PDFs/editions get a visible warning and
 no guessed pictures. A new source profile needs its own artwork and teaching review first.
 Nearest-caption extraction remains an inspection aid, not an automatic grading authority.
@@ -135,14 +143,12 @@ Download the exact official PDF to an untracked local folder, install the option
 then run:
 
 ```sh
-python tools/rebuild_sign_assets.py --pdf /path/to/official-guide.pdf
-python -m unittest discover -s tests -v
-node --test tests/security.test.cjs
+python tools/rebuild_sign_assets.py --pdf /path/to/official-guide.pdf --check
+python -m unittest discover -s tests -p "test_sign_assets.py" -v
+node --test tests/alberta-sign-associations.test.cjs
 ```
 
-The builder rejects a changed PDF checksum. It crops reviewed rectangles and wraps each PNG inside
-an SVG so existing app URLs remain stable. It does not redraw the symbol, embed the full PDF, copy
-page headers/government logos, or fetch anything at runtime. Images remain local; no third-party
+The builder rejects a changed PDF checksum or any changed reviewed artwork checksum, without silently re-pinning. It crops reviewed rectangles (and produces the explicit reference-adapted route marker) and wraps each PNG inside an SVG so existing app URLs remain stable. It does not embed the full PDF, copy page headers/government logos, or fetch anything at runtime. `--check` verifies without writing. Images remain local; no third-party
 image request or tracking endpoint is added. Crop hashes catch accidental replacement, but do not
 by themselves prove teaching correctness: visual comparison is still required.
 
@@ -156,3 +162,5 @@ source-information licence. This project has no official government status or en
 [2] https://www.ontario.ca/document/official-mto-drivers-handbook/signs
 [3] https://open.alberta.ca/licence
 [4] https://www.ontario.ca/document/official-mto-drivers-handbook/pavement-markings
+[5] https://www.alberta.ca/traffic-sign-catalogue
+[6] https://open.alberta.ca/api/3/action/package_show?id=drivers-guide

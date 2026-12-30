@@ -41,7 +41,49 @@
     }
     return null;
   }
-  var api={identifier:identifier,safeImage:safeImage,validateDataset:validateDataset};
+  // Only known study fields cross the portable/import boundary. The caller must
+  // validate imported questions first; localGenerated is set by the local
+  // generator completion path, never from an uploaded JSON flag.
+  function portableDataset(d,localGenerated){
+    var generated=localGenerated===true;
+    var out={key:d.key,name:d.name,testSize:d.testSize,passMark:d.passMark,builtin:false,
+      unreviewed:true,generated:generated,reviewOrigin:generated?'local_generated':'imported'};
+    function fields(src,dst,limits){Object.keys(limits).forEach(function(k){if(text(src[k],limits[k]))dst[k]=src[k];});}
+    function sections(value){return Array.isArray(value)?value.map(function(s){return {key:s.key,name:s.name,size:s.size,pass:s.pass};}):null;}
+    fields(d,out,{jurisdiction:200,source:2000});
+    if(d.sections!==undefined)out.sections=sections(d.sections);
+    out.questions=d.questions.map(function(q){
+      var row={id:q.id,q:q.q,options:q.options.slice(),answer:q.answer,diff:q.diff,topic:q.topic};
+      fields(q,row,{source:2000,alt:1000,explanation:4000,grounding:2000});
+      if(q.section!==undefined)row.section=q.section;
+      if(safeImage(q.image))row.image=q.image;
+      if(generated&&q.imageProvenance&&typeof q.imageProvenance==='object'){
+        var a=q.imageProvenance,b={};
+        fields(a,b,{status:50,asset:120,asset_id:120,artwork_kind:50,source_pdf_sha256:64,source_url:2000,png_sha256:64});
+        ['pdf_page','printed_page'].forEach(function(k){if(positive(a[k],10000))b[k]=a[k];});
+        row.imageProvenance=b;
+      }
+      return row;
+    });
+    if(generated){
+      if(['reviewed_source','explicit_text','user_selected','unverified'].includes(d.formatConfidence))out.formatConfidence=d.formatConfidence;
+      var a=d.imageAudit;
+      if(a&&typeof a==='object'){
+        var b={};fields(a,b,{status:50,source_title:500,source_url:2000,jurisdiction:200,attribution:1000,licence_url:2000,message:2000});
+        ['images_count','available_images'].forEach(function(k){if(Number.isInteger(a[k])&&a[k]>=0&&a[k]<=5000)b[k]=a[k];});
+        if(a.test_format&&positive(a.test_format.testSize,5000)&&positive(a.test_format.passMark,a.test_format.testSize)){
+          b.test_format={testSize:a.test_format.testSize,passMark:a.test_format.passMark};
+          if(a.test_format.sections===null)b.test_format.sections=null;
+          // Retain only section fields from the validated dataset when the format agrees.
+          else if(Array.isArray(d.sections)&&Array.isArray(a.test_format.sections)&&a.test_format.sections.length===d.sections.length&&
+            d.sections.every(function(s,i){var t=a.test_format.sections[i];return t&&t.key===s.key&&t.name===s.name&&t.size===s.size&&t.pass===s.pass;}))b.test_format.sections=sections(d.sections);
+        }
+        out.imageAudit=b;
+      }
+    }
+    return out;
+  }
+  var api={identifier:identifier,safeImage:safeImage,validateDataset:validateDataset,portableDataset:portableDataset};
   if(typeof module==='object' && module.exports) module.exports=api;
   else root.PracticeSecurity=api;
 })(typeof window==='object'?window:globalThis);

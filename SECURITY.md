@@ -12,9 +12,11 @@
 - Network limits reduce accidental exposure; the bundled standard-library server is not a hardened
   internet application server. Use Cloudflare Access for private deployment. Do not expose its port directly.
 - Password holders share the same dataset and profiles. This is not per-user isolation.
+- User-imported question sets stay visibly unreviewed and can be removed. Only supported fields are retained in imports and exports; imported metadata cannot claim built-in authority.
 - Generation is opt-in for trusted operators. A malicious/oversized PDF can still exhaust a parser;
   use verified official files, keep dependencies patched, and do not offer anonymous PDF processing.
 - Browser speech voices may be local or provider-backed depending on browser/OS. Do not speak secrets.
+- Android study is offline. Optional native update checks contact only the fixed public OrangeLore/Drivers-Test release metadata endpoint over HTTPS. No student data, tokens, analytics, silent download/installer privilege, or external WebView access; startup checks are off by default.
 
 ## Public-release checklist
 

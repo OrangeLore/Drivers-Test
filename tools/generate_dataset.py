@@ -19,6 +19,9 @@ def main():
     parser.add_argument('--model', default=os.environ.get('AC7_MODEL', 'local-model'))
     parser.add_argument('--out', required=True)
     args = parser.parse_args()
+    output = Path(args.out)
+    if output.exists() or output.is_symlink():
+        raise SystemExit('Output already exists; choose a new path to preserve the existing set.')
     meta = {'key': args.key, 'name': args.name, 'jurisdiction': args.jurisdiction}
     if args.testsize is not None:
         meta['testSize']=args.testsize
@@ -28,7 +31,10 @@ def main():
     if len(dataset['questions']) < dataset['testSize']:
         raise SystemExit('Not enough grounded questions for requested test size; reduce --testsize or retry.')
     # Do not include workstation paths, PDF filenames or model IDs in portable metadata.
-    Path(args.out).write_text(json.dumps(dataset, ensure_ascii=False, indent=2), encoding='utf-8')
+    serialized = json.dumps(dataset, ensure_ascii=False, indent=2)
+    # Exclusive creation also protects against an output appearing while generation ran.
+    with output.open('x', encoding='utf-8') as file:
+        file.write(serialized)
     print('Question set generated. Review against the official handbook before use.')
 
 
